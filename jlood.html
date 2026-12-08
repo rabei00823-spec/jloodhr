@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الحضور والمرتبات - قفل الموقع الجغرافي</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+
+    .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: var(--card); width: 100%; max-width: 430px; padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+    .login-card h2 { margin: 0 0 10px; color: var(--primary); text-align: center; }
+    .demo-box { background: #f8fafc; border: 1px dashed var(--border); padding: 12px; border-radius: 8px; font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
+    header { background: var(--card); padding: 18px 24px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+    .user-badge { background: #eff6ff; color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card { background: var(--card); padding: 22px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 20px; }
+    .card h3 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; font-size: 1.1rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    @media (max-width: 850px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.88rem; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="time"], input[type="month"], select {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: #fff; font-size: 0.9rem; transition: 0.2s; }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-warning { background: var(--warning); }
+    .btn-dark { background: #334155; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .geo-alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .geo-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .geo-lock { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: right; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    th { background: #f8fafc; color: var(--muted); }
+
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: bold; display: inline-block; }
+    .badge-ok, .badge-approved { background: #dcfce7; color: #166534; }
+    .badge-no, .badge-rejected { background: #fee2e2; color: #991b1b; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #e0e7ff; color: #3730a3; }
+
+    .perms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .perm-item { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; }
+
+    .toast { position: fixed; bottom: 20px; left: 20px; background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 8px; display: none; z-index: 1200; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 15px; }
+    .modal-box { background: #fff; max-width: 700px; width: 100%; border-radius: 14px; padding: 22px; max-height: 88vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+<div id="loginView" class="login-wrapper">
+  <div class="login-card">
+    <h2>نظام الحضور والمرتبات</h2>
+    <p style="text-align: center; color: var(--muted); font-size: 0.88rem;">إدارة الحضور بالـ GPS، الأذونات، الإضافي، والمرتبات</p>
+    <div class="demo-box">
+      <strong>حسابات تجريبية (كلمة المرور للجميع: 123):</strong><br>
+      • <b>admin</b> : مدير النظام (كل الصلاحيات)<br>
+      • <b>manager</b> : مدير قسم (اعتماد الأذونات والإضافي والسجلات)<br>
+      • <b>ahmed</b> : موظف (حضور/انصراف + طلب إذن وإضافي + كشف راتبه)
+    </div>
+    <div class="form-group"><label>البريد الإلكتروني أو اسم المستخدم التجريبي</label><input type="text" id="loginUser" placeholder="name@example.com أو admin" /></div>
+    <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPass" placeholder="123" /></div>
+    <button class="btn btn-primary" style="width: 100%;" onclick="handleLogin()">تسجيل الدخول</button>
+  </div>
+</div>
+
+<div id="appView" class="container hidden">
+  <header>
+    <div>
+      <h2 style="margin: 0; color: var(--primary);">نظام الحضور والانصراف والمرتبات</h2>
+      <div style="margin-top: 6px; font-size: 0.9rem;">
+        <strong id="hdrName"></strong>
+        <span class="user-badge" id="hdrRole"></span>
+        <span style="color: var(--muted); margin-right: 8px;" id="hdrInfo"></span>
+        <span class="badge badge-info" id="cloudStatusBadge" style="margin-right: 6px;">تخزين محلي (Local)</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <div style="text-align: left;">
+        <div id="liveClock" style="font-weight: bold; font-size: 1.15rem; direction: ltr;"></div>
+        <div id="liveDate" style="font-size: 0.82rem; color: var(--muted);"></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tabAttendance', this)">الحضور والانصراف</button>
+    <button class="tab-btn" onclick="switchTab('tabRequests', this)">الأذونات والإضافي</button>
+    <button class="tab-btn" onclick="switchTab('tabPayroll', this)">المرتبات والخصومات</button>
+    <button class="tab-btn hidden" id="navOrgBtn" onclick="switchTab('tabOrg', this)">الموظفين والفروع والورديات</button>
+    <button class="tab-btn hidden" id="navSettingsBtn" onclick="switchTab('tabSettings', this)">إعدادات النظام والربط الحقيقي</button>
+    <button class="tab-btn hidden" id="navRolesBtn" onclick="switchTab('tabRoles', this)">الأدوار والصلاحيات (Roles)</button>
+  </div>
+
+  <!-- 1. الحضور والانصراف -->
+  <div id="tabAttendance" class="tab-content">
+    <div class="card" id="punchSection">
+      <h3>تسجيل الحضور والانصراف (مرتبط بالموقع 30.0510450, 31.3391240)</h3>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>الموظف</label>
+          <select id="punchEmpSelect" onchange="verifyAttendanceZone()"></select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ العمل (بتوقيت القاهرة)</label>
+          <input type="date" id="punchDateInput" />
+        </div>
+        <div class="form-group">
+          <label>وضع تحديد الموقع (GPS)</label>
+          <select id="gpsSimMode" onchange="verifyAttendanceZone()">
+            <option value="real">الموقع الحقيقي الفعلي (GPS)</option>
+            <option value="sim_in">اختبار: داخل نطاق الموقع المحدد</option>
+            <option value="sim_out">اختبار: خارج نطاق الموقع المحدد</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="geoStatusBox" class="geo-alert geo-lock">
+        <span id="geoStatusText">جاري التحقق من وجودك داخل الموقع المحدد (30.0510450, 31.3391240)...</span>
+        <button class="btn btn-dark btn-sm" type="button" onclick="verifyAttendanceZone()">إعادة فحص الموقع</button>
+      </div>
+
+      <div id="punchActionButtons" class="hidden" style="display: flex; gap: 12px; margin-top: 14px;">
+        <button class="btn btn-success" style="flex: 1;" onclick="doCheckIn()">تسجيل حضور (Check-in)</button>
+        <button class="btn btn-danger" style="flex: 1;" onclick="doCheckOut()">تسجيل انصراف (Check-out)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="border: none; margin: 0; padding: 0;">سجل الحضور والانصراف</h3>
+        <button class="btn btn-dark btn-sm hidden" id="btnExportLogs" onclick="exportLogsCSV()">تصدير Excel</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>الفرع</th>
+              <th>تاريخ العمل</th>
+              <th>الحضور</th>
+              <th>الانصراف</th>
+              <th>حالة النطاق والمسافة</th>
+              <th>التأخير المحتسب</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. الأذونات والإضافي -->
+  <div id="tabRequests" class="tab-content hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>تقديم طلب إذن بالغياب (Excuses)</h3>
+        <div class="form-group"><label>الموظف</label><select id="excuseEmpSelect"></select></div>
+        <div class="form-group"><label>تاريخ الغياب</label><input type="date" id="excuseDate" /></div>
+        <div class="form-group"><label>سبب الإذن</label><input type="text" id="excuseReason" placeholder="مثال: ظروف عائلية / موعد طبي" /></div>
+        <button class="btn btn-primary" onclick="submitExcuse()">إرسال طلب الإذن</button>
+      </div>
+
+      <div class="card">
+        <h3>تقديم طلب ساعات إضافية (Overtime)</h3>
+        <div class="form-group"><label>الموظف</label><select id="otEmpSelect"></select></div>
+        <div class="form-group"><label>تاريخ العمل الإضافي</label><input type="date" id="otDate" /></div>
+        <div class="form-group"><label>عدد الساعات الإضافية</label><input type="number" id="otHours" step="0.5" min="0.5" value="2" /></div>
+        <button class="btn btn-primary" onclick="submitOvertime()">إرسال طلب الإضافي</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>سجل طلبات الأذونات</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الموظف</th><th>التاريخ</th><th>السبب</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="excusesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>سجل طلبات الإضافي</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الموظف</th><th>التاريخ</th><th>الساعات</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="otTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. المرتبات والخصومات -->
+  <div id="tabPayroll" class="tab-content hidden">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px;">
+        <div>
+          <h3 style="border: none; margin: 0 0 8px; padding: 0;">مسير الرواتب والخصومات الشهري</h3>
+          <span style="color: var(--muted); font-size: 0.86rem;">يحسب تلقائياً: التأخير، الغياب (بإذن/بدون إذن) باستثناء الجمعة والسبت والإجازات، والإضافي المعتمد</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: flex-end;">
+          <div>
+            <label>شهر المحاسبة</label>
+            <input type="month" id="payrollMonthInput" />
+          </div>
+          <button class="btn btn-success hidden" id="btnRunPayroll" onclick="runPayrollCalculation()">حساب / إعادة حساب المرتبات</button>
+          <button class="btn btn-dark hidden" id="btnExportPayroll" onclick="exportPayrollCSV()">تصدير Excel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>الشهر</th>
+              <th>الراتب الأساسي</th>
+              <th>إجمالي الخصومات</th>
+              <th>قيمة الإضافي</th>
+              <th>صافي الراتب</th>
+              <th>تفاصيل الخصم</th>
+            </tr>
+          </thead>
+          <tbody id="payrollTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. الموظفين والفروع والورديات -->
+  <div id="tabOrg" class="tab-content hidden">
+    <div class="card">
+      <h3>إضافة موظف جديد وتحديد راتبه ودوره</h3>
+      <div class="grid-3">
+        <div class="form-group"><label>الاسم بالكامل</label><input type="text" id="empFullName" placeholder="مثال: كريم سامي" /></div>
+        <div class="form-group"><label>اسم الدخول (Username)</label><input type="text" id="empUsername" placeholder="kareem" /></div>
+        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="empEmail" placeholder="employee@example.com" autocomplete="email" /></div>
+        <div class="form-group"><label>كلمة المرور الأولية</label><input type="password" id="empPass" autocomplete="new-password" /><small style="color:var(--muted);">تُرسل إلى Supabase Auth ولا تُحفظ في بيانات الموظف</small></div>
+        <div class="form-group"><label>القسم</label><select id="empDeptSelect"></select></div>
+        <div class="form-group"><label>الفرع (Location)</label><select id="empLocSelect"></select></div>
+        <div class="form-group"><label>الوردية (Shift)</label><select id="empShiftSelect"></select></div>
+        <div class="form-group"><label>تاريخ التعيين</label><input type="date" id="empHireDate" /></div>
+        <div class="form-group"><label>الراتب الأساسي (ج.م)</label><input type="number" id="empBaseSalary" value="6000" /></div>
+        <div class="form-group"><label>الدور والصلاحيات (Role)</label><select id="empRoleSelect"></select></div>
+      </div>
+      <button class="btn btn-primary" id="addEmployeeSubmit" onclick="addEmployee()">إرسال كود التحقق</button>
+      <div id="employeeOtpStep" class="hidden" style="margin-top:14px; padding:14px; border:1px solid var(--border); border-radius:10px;">
+        <p id="employeeOtpMessage" style="margin-top:0;"></p>
+        <div class="form-group"><label>كود التحقق المرسل إلى البريد</label><input type="text" id="empOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" /></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success" id="verifyEmployeeOtpButton" onclick="verifyAddEmployeeOtp()">تأكيد الكود وإضافة الموظف</button>
+          <button class="btn btn-dark btn-sm" id="resendEmployeeOtpButton" onclick="resendAddEmployeeOtp()">إعادة إرسال الكود</button>
+          <button class="btn btn-danger btn-sm" onclick="cancelAddEmployeeOtp()">إلغاء</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top: 18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>البريد الإلكتروني</th>
+              <th>القسم</th>
+              <th>الفرع</th>
+              <th>الوردية</th>
+              <th>الراتب الأساسي</th>
+              <th>الدور الحالي</th>
+              <th>الحالة</th>
+              <th>تعديل</th>
+            </tr>
+          </thead>
+          <tbody id="employeesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>الفروع والموقع الحقيقي (GPS)</h3>
+        <div class="form-group"><label>اسم الفرع</label><input type="text" id="locName" placeholder="فرع جديد" /></div>
+        <div class="form-group">
+          <label>لصق إحداثيات (Lat, Lng)</label>
+          <input type="text" id="locPasteInput" placeholder="30.0510450, 31.3391240" oninput="parseLatLngInput(this.value)" />
+        </div>
+        <div class="grid-2" style="gap:8px;">
+          <div class="form-group"><label>خط العرض (Lat)</label><input type="number" step="0.0000001" id="locLat" value="30.0510450" /></div>
+          <div class="form-group"><label>خط الطول (Lng)</label><input type="number" step="0.0000001" id="locLng" value="31.3391240" /></div>
+        </div>
+        <div class="form-group"><label>النطاق المسموح (متر)</label><input type="number" id="locRadius" value="100" /></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-warning btn-sm" type="button" onclick="fillCurrentLocationToForm()">التقاط موقعي الحالي</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="addLocation()">إضافة فرع</button>
+        </div>
+        <ul id="locationsList" style="padding-right: 18px; font-size: 0.85rem; margin-top: 12px;"></ul>
+      </div>
+
+      <div class="card">
+        <h3>الورديات ودقائق السماح</h3>
+        <div class="form-group"><label>اسم الوردية</label><input type="text" id="shiftName" placeholder="الصباحية" /></div>
+        <div class="form-group"><label>بداية الوردية</label><input type="time" id="shiftStart" value="09:00" /></div>
+        <div class="form-group"><label>نهاية الوردية</label><input type="time" id="shiftEnd" value="17:00" /></div>
+        <div class="form-group"><label>دقائق السماح (Grace)</label><input type="number" id="shiftGrace" value="15" /></div>
+        <button class="btn btn-primary btn-sm" onclick="addShift()">إضافة وردية</button>
+        <ul id="shiftsList" style="padding-right: 18px; font-size: 0.85rem; margin-top: 12px;"></ul>
+      </div>
+
+      <div class="card">
+        <h3>الأقسام والإجازات الرسمية</h3>
+        <div class="form-group"><label>إضافة قسم</label><input type="text" id="deptName" placeholder="المبيعات" /></div>
+        <button class="btn btn-primary btn-sm" onclick="addDepartment()">إضافة قسم</button>
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;">
+        <div class="form-group"><label>إضافة إجازة رسمية</label><input type="date" id="holidayDate" /></div>
+        <div class="form-group"><input type="text" id="holidayName" placeholder="اسم المناسبة" /></div>
+        <button class="btn btn-dark btn-sm" onclick="addHoliday()">إضافة إجازة</button>
+        <ul id="holidaysList" style="padding-right: 18px; font-size: 0.85rem; margin-top: 10px;"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. الإعدادات والربط السحابي -->
+  <div id="tabSettings" class="tab-content hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>إعدادات النظام والمرتبات (Settings)</h3>
+        <div id="settingsFormContainer"></div>
+        <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;">
+        <h4>الربط السحابي الحقيقي (Supabase REST API)</h4>
+        <div class="form-group"><label>Supabase Project URL</label><input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co" /></div>
+        <div class="form-group"><label>Supabase Publishable Key</label><input type="password" id="sbKey" placeholder="sb_publishable_..." /></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-dark btn-sm" onclick="saveCloudConfig()">حفظ بيانات الربط</button>
+          <button class="btn btn-dark btn-sm" onclick="testCloudConnection()">اختبار الاتصال</button>
+          <button class="btn btn-success btn-sm" onclick="pushToCloud()">رفع البيانات للسحابة الآن</button>
+          <button class="btn btn-warning btn-sm" onclick="pullFromCloud()">سحب البيانات من السحابة</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>قواعد الخصم (Deduction Rules)</h3>
+        <table>
+          <thead><tr><th>نوع المخالفة</th><th>بداية الشريحة (دقيقة)</th><th>نسبة الخصم من اليوم</th></tr></thead>
+          <tbody id="rulesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. الأدوار والصلاحيات -->
+  <div id="tabRoles" class="tab-content hidden">
+    <div class="card">
+      <h3>إنشاء دور وظيفي جديد (Role) وتحديد صلاحياته</h3>
+      <div class="form-group"><label>اسم الدور</label><input type="text" id="newRoleName" placeholder="مثال: مشرف HR" /></div>
+      <label>الصلاحيات:</label>
+      <div class="perms-grid" id="newRolePermsGrid"></div>
+      <br>
+      <button class="btn btn-primary" onclick="createRole()">حفظ الدور الجديد</button>
+    </div>
+
+    <div class="card">
+      <h3>الأدوار الحالية وتعديل صلاحياتها</h3>
+      <table>
+        <thead><tr><th>الدور</th><th>الصلاحيات الممنوحة</th><th>إجراء</th></tr></thead>
+        <tbody id="rolesTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تعديل بيانات الموظف والرول -->
+<div id="editEmpModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditEmpModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="margin:0;">تعديل بيانات الموظف ودوره (Role)</h3>
+      <button class="btn btn-danger btn-sm" onclick="closeEditEmpModal()">إغلاق</button>
+    </div>
+    <input type="hidden" id="editEmpId" />
+    <div class="grid-2">
+      <div class="form-group"><label>الاسم بالكامل</label><input type="text" id="editEmpName" /></div>
+      <div class="form-group"><label>اسم الدخول (Username)</label><input type="text" id="editEmpUsername" /></div>
+      <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="editEmpEmail" readonly /></div>
+      <div class="form-group"><label>الدور والصلاحيات (Role)</label><select id="editEmpRole"></select></div>
+      <div class="form-group"><label>القسم</label><select id="editEmpDept"></select></div>
+      <div class="form-group"><label>الفرع</label><select id="editEmpLoc"></select></div>
+      <div class="form-group"><label>الوردية</label><select id="editEmpShift"></select></div>
+      <div class="form-group"><label>الراتب الأساسي (ج.م)</label><input type="number" id="editEmpSalary" /></div>
+      <div class="form-group"><label>تاريخ التعيين</label><input type="date" id="editEmpHireDate" /></div>
+      <div class="form-group">
+        <label>حالة الحساب</label>
+        <select id="editEmpStatus">
+          <option value="active">نشط (active)</option>
+          <option value="inactive">موقوف (inactive)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-success" onclick="saveEmployeeEdits()">حفظ التعديلات</button>
+  </div>
+</div>
+
+<!-- نافذة تعديل صلاحيات دور موجود -->
+<div id="editRoleModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditRoleModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="margin:0;" id="editRoleModalTitle">تعديل صلاحيات الدور</h3>
+      <button class="btn btn-danger btn-sm" onclick="closeEditRoleModal()">إغلاق</button>
+    </div>
+    <input type="hidden" id="editRoleId" />
+    <div class="form-group"><label>اسم الدور</label><input type="text" id="editRoleNameInput" /></div>
+    <div class="perms-grid" id="editRolePermsGrid"></div>
+    <br>
+    <button class="btn btn-success" onclick="saveRoleEdits()">حفظ صلاحيات الدور</button>
+  </div>
+</div>
+
+<!-- نافذة تفاصيل الخصومات -->
+<div id="deductionModal" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-box">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px;">
+      <h3 style="margin: 0;" id="modalTitle">تفاصيل الخصومات</h3>
+      <button class="btn btn-danger btn-sm" onclick="document.getElementById('deductionModal').classList.add('hidden')">إغلاق</button>
+    </div>
+    <table>
+      <thead><tr><th>التاريخ</th><th>البيان</th><th>قيمة الخصم</th></tr></thead>
+      <tbody id="modalDeductionsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const PERMISSIONS = [
+    { key: 'punch_self', label: 'تسجيل حضوره وانصرافه' },
+    { key: 'punch_others', label: 'تسجيل حضور وانصراف للآخرين' },
+    { key: 'view_all_logs', label: 'رؤية سجلات جميع الموظفين' },
+    { key: 'request_self', label: 'تقديم طلب إذن وإضافي لنفسه' },
+    { key: 'approve_requests', label: 'اعتماد ورفض الأذونات والإضافي' },
+    { key: 'view_all_payroll', label: 'رؤية رواتب جميع الموظفين' },
+    { key: 'run_payroll', label: 'تشغيل وحساب مسير الرواتب' },
+    { key: 'manage_org', label: 'إدارة وتعديل الموظفين والفروع والورديات' },
+    { key: 'manage_settings', label: 'تعديل إعدادات النظام والربط' },
+    { key: 'manage_roles', label: 'إنشاء وتعديل الأدوار والصلاحيات' }
+  ];
+
+  const todayStr = new Date().toLocaleDateString('en-CA');
+  const currentMonthStr = todayStr.slice(0, 7);
+
+  const defaultDB = {
+    roles: [
+      { id: 'r_admin', name: 'مدير النظام (Admin)', system: true, perms: PERMISSIONS.map(p => p.key) },
+      { id: 'r_mgr', name: 'مدير قسم (Manager)', system: false, perms: ['punch_self', 'punch_others', 'view_all_logs', 'request_self', 'approve_requests', 'view_all_payroll'] },
+      { id: 'r_emp', name: 'موظف (Employee)', system: false, perms: ['punch_self', 'request_self'] }
+    ],
+    locations: [
+      { id: 1, name: 'الفرع المحدد (30.0510450, 31.3391240)', latitude: 30.0510450, longitude: 31.3391240, radius_m: 100 }
+    ],
+    shifts: [
+      { id: 1, name: 'الوردية الصباحية', start_time: '09:00', end_time: '17:00', grace_minutes: 15 }
+    ],
+    departments: [
+      { id: 1, name: 'الإدارة العامة', manager_id: 1 },
+      { id: 2, name: 'المبيعات والتشغيل', manager_id: 2 }
+    ],
+    employees: [
+      { id: 1, department_id: 1, location_id: 1, shift_id: 1, full_name: 'أحمد الأدمن', username: 'admin', password: '123', role_id: 'r_admin', hire_date: '2026-01-01', status: 'active' },
+      { id: 2, department_id: 2, location_id: 1, shift_id: 1, full_name: 'محمود المدير', username: 'manager', password: '123', role_id: 'r_mgr', hire_date: '2026-01-01', status: 'active' },
+      { id: 3, department_id: 2, location_id: 1, shift_id: 1, full_name: 'أحمد علي', username: 'ahmed', password: '123', role_id: 'r_emp', hire_date: '2026-01-01', status: 'active' }
+    ],
+    salaries: [
+      { id: 1, employee_id: 1, base_salary: 15000, effective_from: '2026-01-01' },
+      { id: 2, employee_id: 2, base_salary: 10000, effective_from: '2026-01-01' },
+      { id: 3, employee_id: 3, base_salary: 6000, effective_from: '2026-01-01' }
+    ],
+    settings: [
+      { key: 'overtime_multiplier', value: 1.5, label: 'معامل الإضافي' },
+      { key: 'days_in_month', value: 30, label: 'عدد أيام الشهر لحساب أجر اليوم' },
+      { key: 'hours_per_day', value: 8, label: 'ساعات العمل في اليوم' }
+    ],
+    deduction_rules: [
+      { id: 1, type: 'late', label: 'تأخير (شريحة 1)', from_minutes: 20, day_fraction: 0.25 },
+      { id: 2, type: 'late', label: 'تأخير (شريحة 2)', from_minutes: 60, day_fraction: 0.50 },
+      { id: 3, type: 'absence_excused', label: 'غياب بإذن معتمد', from_minutes: 0, day_fraction: 1.00 },
+      { id: 4, type: 'absence_unexcused', label: 'غياب بدون إذن', from_minutes: 0, day_fraction: 2.00 }
+    ],
+    holidays: [],
+    attendance_logs: [],
+    excuses: [],
+    overtime_requests: [],
+    payroll_runs: [],
+    payroll_deductions: []
+  };
+
+  let db = JSON.parse(localStorage.getItem('pg_attendance_html_db_v3')) || defaultDB;
+  let cloudConfig = JSON.parse(localStorage.getItem('pg_attendance_cloud_cfg')) || { url: '', key: '' };
+  let currentUser = null;
+  let supabaseAccessToken = '';
+  let lastVerifiedGps = null;
+  let pendingEmployeeRegistration = null;
+  let employeeSignupRequestInProgress = false;
+
+  function saveDB() {
+    localStorage.setItem('pg_attendance_html_db_v3', JSON.stringify(db));
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 3200);
+  }
+
+  function can(perm) {
+    if (!currentUser) return false;
+    const role = db.roles.find(r => r.id === currentUser.role_id);
+    return role ? role.perms.includes(perm) : false;
+  }
+
+  function updateCloudBadge(text, ok = false) {
+    const b = document.getElementById('cloudStatusBadge');
+    if (!b) return;
+    b.textContent = text;
+    b.className = `badge ${ok ? 'badge-ok' : 'badge-info'}`;
+  }
+
+  function normalizeSupabaseUrl(value) {
+    const parsed = new URL(value.trim().replace(/\/+$/, ''));
+    if (parsed.protocol !== 'https:' && parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
+      throw new Error('استخدم رابط HTTPS لمشروع Supabase');
+    }
+    if (parsed.pathname === '/rest/v1') parsed.pathname = '';
+    if (parsed.pathname && parsed.pathname !== '/') {
+      throw new Error('أدخل رابط المشروع فقط، بدون مسارات إضافية');
+    }
+    return parsed.origin;
+  }
+
+  function isElevatedSupabaseKey(key) {
+    if (key.startsWith('sb_secret_')) return true;
+    const parts = key.split('.');
+    if (parts.length !== 3) return false;
+    try {
+      let payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (payload.length % 4) payload += '=';
+      return JSON.parse(atob(payload)).role === 'service_role';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function cloudConfigError() {
+    if (!cloudConfig.url || !cloudConfig.key) return 'أدخل Project URL وPublishable key أولاً';
+    if (isElevatedSupabaseKey(cloudConfig.key)) return 'مفتاح service_role/secret لا يُسمح باستخدامه في المتصفح';
+    try {
+      cloudConfig.url = normalizeSupabaseUrl(cloudConfig.url);
+    } catch (e) {
+      return e.message;
+    }
+    return '';
+  }
+
+  async function supabaseErrorMessage(response) {
+    const body = await response.text();
+    let detail = body || response.statusText;
+    try {
+      const parsed = JSON.parse(body);
+      detail = parsed.message || parsed.error_description || parsed.error || parsed.details || detail;
+      if (parsed.hint) detail += ` (${parsed.hint})`;
+    } catch (e) {
+      // Keep the response text when Supabase does not return JSON.
+    }
+    return `HTTP ${response.status}: ${detail}`;
+  }
+
+  function supabaseHeaders() {
+    const headers = { 'apikey': cloudConfig.key };
+    if (supabaseAccessToken) headers.Authorization = `Bearer ${supabaseAccessToken}`;
+    return headers;
+  }
+
+  async function supabaseAuthRequest(endpoint, payload, accessToken = '') {
+    const headers = { 'apikey': cloudConfig.key, 'Content-Type': 'application/json' };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const response = await fetch(`${cloudConfig.url}/auth/v1/${endpoint}`, {
+      method: 'POST',
+      headers,
+      body: payload ? JSON.stringify(payload) : undefined
+    });
+    if (!response.ok) throw new Error(await supabaseErrorMessage(response));
+    return response.json();
+  }
+
+  function saveCloudConfig() {
+    const enteredKey = document.getElementById('sbKey').value.trim();
+    if (isElevatedSupabaseKey(enteredKey)) {
+      document.getElementById('sbKey').value = '';
+      return toast('❌ هذا مفتاح service_role/secret. استخدم Publishable key فقط');
+    }
+    try {
+      cloudConfig.url = normalizeSupabaseUrl(document.getElementById('sbUrl').value);
+    } catch (e) {
+      return toast(`❌ ${e.message}`);
+    }
+    cloudConfig.key = enteredKey;
+    localStorage.setItem('pg_attendance_cloud_cfg', JSON.stringify(cloudConfig));
+    updateCloudBadge(cloudConfig.url && cloudConfig.key ? 'إعدادات Supabase محفوظة - لم يُختبر الاتصال' : 'تخزين محلي (Local)', false);
+    toast('✅ تم حفظ إعدادات الربط السحابي');
+  }
+
+  async function testCloudConnection() {
+    const configError = cloudConfigError();
+    if (configError) return toast(`⚠️ ${configError}`);
+    try {
+      const res = await fetch(`${cloudConfig.url}/rest/v1/app_state?select=id&limit=1`, {
+        headers: supabaseHeaders()
+      });
+      if (!res.ok) throw new Error(await supabaseErrorMessage(res));
+      updateCloudBadge('الاتصال ناجح - تم الوصول إلى app_state', true);
+      toast('✅ الاتصال ناجح والجدول app_state موجود');
+    } catch (e) {
+      updateCloudBadge(`فشل الاتصال: ${e.message}`, false);
+      toast(`❌ فشل اختبار الاتصال: ${e.message}`);
+    }
+  }
+
+  async function pushToCloud(silent = false) {
+    const configError = cloudConfigError();
+    if (configError) return toast(`⚠️ ${configError}`);
+    if (!silent && !confirm('سيتم رفع قاعدة البيانات كاملة، بما فيها الرواتب وبيانات الموظفين. لا تتابع إلا بعد إعداد سياسات RLS آمنة في Supabase. هل تريد المتابعة؟')) return;
+    try {
+      const res = await fetch(`${cloudConfig.url}/rest/v1/app_state?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          ...supabaseHeaders(),
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify([{ id: 'main_system', payload: db, updated_at: new Date().toISOString() }])
+      });
+      if (!res.ok) throw new Error(await supabaseErrorMessage(res));
+      updateCloudBadge('متصل بالسحابة (Synced)', true);
+      if (!silent) toast('✅ تم رفع البيانات إلى السحابة بنجاح');
+    } catch (e) {
+      updateCloudBadge(`فشل الرفع: ${e.message}`, false);
+      if (!silent) toast(`⚠️ فشل رفع البيانات: ${e.message}`);
+    }
+  }
+
+  async function pullFromCloud() {
+    const configError = cloudConfigError();
+    if (configError) return toast(`⚠️ ${configError}`);
+    try {
+      const res = await fetch(`${cloudConfig.url}/rest/v1/app_state?id=eq.main_system&select=payload`, {
+        headers: supabaseHeaders()
+      });
+      if (!res.ok) throw new Error(await supabaseErrorMessage(res));
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows[0]?.payload) {
+        db = rows[0].payload;
+        localStorage.setItem('pg_attendance_html_db_v3', JSON.stringify(db));
+        if (currentUser) {
+          currentUser = db.employees.find(e => e.id === currentUser.id) || currentUser;
+          refreshAllViews();
+        }
+        updateCloudBadge('متصل بالسحابة (Synced)', true);
+        toast('✅ تم سحب أحدث البيانات من السحابة');
+      } else {
+        toast('ℹ️ لا توجد بيانات مخزنة على السحابة بعد');
+      }
+    } catch (e) {
+      updateCloudBadge(`فشل السحب: ${e.message}`, false);
+      toast(`❌ فشل سحب البيانات: ${e.message}`);
+    }
+  }
+
+  async function handleLogin() {
+    const identifier = document.getElementById('loginUser').value.trim().toLowerCase();
+    const p = document.getElementById('loginPass').value.trim();
+    const emp = db.employees.find(e =>
+      (e.email && e.email.toLowerCase() === identifier) || e.username.toLowerCase() === identifier
+    );
+    if (!emp) return toast('❌ اسم المستخدم أو البريد غير مسجل');
+    if (emp.status !== 'active') return toast('⚠️ هذا الحساب موقوف حالياً');
+
+    if (emp.email) {
+      const configError = cloudConfigError();
+      if (configError) return toast(`⚠️ ${configError}`);
+      if (!p) return toast('⚠️ أدخل كلمة المرور');
+      try {
+        const auth = await supabaseAuthRequest('token?grant_type=password', { email: emp.email, password: p });
+        if (!auth.access_token) throw new Error('لم يتم إنشاء جلسة دخول من Supabase');
+        supabaseAccessToken = auth.access_token;
+      } catch (e) {
+        const message = e.message.toLowerCase().includes('email not confirmed')
+          ? 'تحقق من بريدك الإلكتروني أولاً ثم سجّل الدخول'
+          : e.message;
+        return toast(`❌ تعذر تسجيل الدخول: ${message}`);
+      }
+    } else if (emp.password !== p) {
+      return toast('❌ اسم المستخدم أو كلمة المرور غير صحيحة');
+    }
+
+    startAppSession(emp, supabaseAccessToken);
+  }
+
+  function startAppSession(emp, accessToken = '') {
+    supabaseAccessToken = accessToken;
+    currentUser = emp;
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    refreshAllViews();
+  }
+
+  async function logout() {
+    const accessToken = supabaseAccessToken;
+    supabaseAccessToken = '';
+    currentUser = null;
+    lastVerifiedGps = null;
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    if (accessToken && cloudConfig.url && cloudConfig.key) {
+      try {
+        const response = await fetch(`${cloudConfig.url}/auth/v1/logout`, {
+          method: 'POST',
+          headers: { ...supabaseHeaders(), Authorization: `Bearer ${accessToken}` }
+        });
+        if (!response.ok) throw new Error(await supabaseErrorMessage(response));
+      } catch (e) {
+        toast(`⚠️ تعذر إنهاء جلسة Supabase: ${e.message}`);
+      }
+    }
+  }
+
+  function refreshAllViews() {
+    const role = db.roles.find(r => r.id === currentUser.role_id);
+    const dept = db.departments.find(d => d.id === currentUser.department_id);
+    const shift = db.shifts.find(s => s.id === currentUser.shift_id);
+
+    document.getElementById('hdrName').textContent = currentUser.full_name;
+    document.getElementById('hdrRole').textContent = role ? role.name : 'بدون دور';
+    document.getElementById('hdrInfo').textContent = `(${dept?.name || ''} | وردية: ${shift?.start_time} - ${shift?.end_time})`;
+    updateCloudBadge(cloudConfig.url && cloudConfig.key ? 'إعدادات Supabase محفوظة - لم يُختبر الاتصال' : 'تخزين محلي (Local)', false);
+
+    document.getElementById('navOrgBtn').classList.toggle('hidden', !can('manage_org'));
+    document.getElementById('navSettingsBtn').classList.toggle('hidden', !can('manage_settings'));
+    document.getElementById('navRolesBtn').classList.toggle('hidden', !can('manage_roles'));
+    document.getElementById('btnRunPayroll').classList.toggle('hidden', !can('run_payroll'));
+    document.getElementById('btnExportLogs').classList.toggle('hidden', !can('view_all_logs'));
+    document.getElementById('btnExportPayroll').classList.toggle('hidden', !can('view_all_payroll'));
+
+    if (!document.getElementById('punchDateInput').value) document.getElementById('punchDateInput').value = todayStr;
+    if (!document.getElementById('excuseDate').value) document.getElementById('excuseDate').value = todayStr;
+    if (!document.getElementById('otDate').value) document.getElementById('otDate').value = todayStr;
+    if (!document.getElementById('empHireDate').value) document.getElementById('empHireDate').value = todayStr;
+    if (!document.getElementById('payrollMonthInput').value) document.getElementById('payrollMonthInput').value = currentMonthStr;
+
+    populateEmployeeDropdowns();
+    verifyAttendanceZone();
+    renderAttendanceTable();
+    renderRequestsTables();
+    renderPayrollTable();
+    if (can('manage_org')) renderOrgSection();
+    if (can('manage_settings')) renderSettingsSection();
+    if (can('manage_roles')) renderRolesSection();
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.remove('hidden');
+    btn.classList.add('active');
+    if (id === 'tabAttendance') verifyAttendanceZone();
+  }
+
+  function populateEmployeeDropdowns() {
+    const activeEmps = db.employees.filter(e => e.status === 'active');
+    const punchSel = document.getElementById('punchEmpSelect');
+    const excSel = document.getElementById('excuseEmpSelect');
+    const otSel = document.getElementById('otEmpSelect');
+
+    if (can('punch_others')) {
+      punchSel.innerHTML = activeEmps.map(e => `<option value="${e.id}" ${e.id===currentUser.id?'selected':''}>${e.full_name}</option>`).join('');
+      punchSel.disabled = false;
+    } else {
+      punchSel.innerHTML = `<option value="${currentUser.id}">${currentUser.full_name}</option>`;
+      punchSel.disabled = true;
+    }
+
+    const reqOptions = can('approve_requests')
+      ? activeEmps.map(e => `<option value="${e.id}" ${e.id===currentUser.id?'selected':''}>${e.full_name}</option>`).join('')
+      : `<option value="${currentUser.id}">${currentUser.full_name}</option>`;
+
+    excSel.innerHTML = reqOptions;
+    otSel.innerHTML = reqOptions;
+    excSel.disabled = !can('approve_requests');
+    otSel.disabled = !can('approve_requests');
+  }
+
+  // ==================== التحقق من الموقع وقفل أزرار الحضور والانصراف ====================
+  function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371e3;
+    const φ1 = Number(lat1) * Math.PI / 180, φ2 = Number(lat2) * Math.PI / 180;
+    const Δφ = (Number(lat2) - Number(lat1)) * Math.PI / 180, Δλ = (Number(lon2) - Number(lon1)) * Math.PI / 180;
+    const a = Math.sin(Δφ/2)**2 + Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)**2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function getCoordinates(loc, mode) {
+    return new Promise((resolve, reject) => {
+      if (mode === 'sim_in') {
+        return resolve({ lat: Number(loc.latitude).toFixed(7), lng: Number(loc.longitude).toFixed(7), distance_m: 0, inside: true });
+      }
+      if (mode === 'sim_out') {
+        const dist = Number(loc.radius_m) + 500;
+        return resolve({ lat: (Number(loc.latitude) + 0.01).toFixed(7), lng: (Number(loc.longitude) + 0.01).toFixed(7), distance_m: dist, inside: false });
+      }
+      if (!navigator.geolocation) {
+        return reject(new Error('المتصفح لا يدعم خدمة الموقع (GPS)'));
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const dist = calcDistanceMeters(pos.coords.latitude, pos.coords.longitude, loc.latitude, loc.longitude);
+          resolve({
+            lat: pos.coords.latitude.toFixed(7),
+            lng: pos.coords.longitude.toFixed(7),
+            distance_m: dist,
+            inside: dist <= Number(loc.radius_m)
+          });
+        },
+        () => reject(new Error('تعذر تحديد موقعك الحالي (تأكد من تفعيل GPS ومنح الصلاحية)')),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+  }
+
+  async function verifyAttendanceZone() {
+    const empId = Number(document.getElementById('punchEmpSelect').value) || currentUser.id;
+    const emp = db.employees.find(e => e.id === empId) || currentUser;
+    const loc = db.locations.find(l => l.id === emp.location_id) || db.locations[0];
+    const mode = document.getElementById('gpsSimMode').value;
+
+    const box = document.getElementById('geoStatusBox');
+    const txt = document.getElementById('geoStatusText');
+    const btns = document.getElementById('punchActionButtons');
+
+    btns.classList.add('hidden');
+    box.className = 'geo-alert geo-lock';
+    txt.textContent = `⏳ جاري التحقق من وجودك داخل نطاق الموقع (${loc.latitude}, ${loc.longitude}) - الحد المسموح ${loc.radius_m} متر...`;
+
+    try {
+      const gps = await getCoordinates(loc, mode);
+      lastVerifiedGps = { ...gps, locId: loc.id };
+
+      if (gps.inside) {
+        box.className = 'geo-alert geo-ok';
+        txt.textContent = `✅ أنت داخل نطاق الموقع (${loc.latitude}, ${loc.longitude}) - المسافة: ${gps.distance_m}م من أصل ${loc.radius_m}م. يمكنك التسجيل الآن.`;
+        btns.classList.remove('hidden');
+      } else {
+        box.className = 'geo-alert geo-lock';
+        txt.textContent = `🔒 أنت خارج نطاق الموقع المحدد (${loc.latitude}, ${loc.longitude}) - المسافة الحالية: ${gps.distance_m}م (المسموح: ${loc.radius_m}م). أزرار الحضور والانصراف مقفلة.`;
+        btns.classList.add('hidden');
+      }
+    } catch (err) {
+      lastVerifiedGps = null;
+      box.className = 'geo-alert geo-lock';
+      txt.textContent = `🔒 ${err.message} — أزرار الحضور والانصراف غير متاحة خارج الموقع.`;
+      btns.classList.add('hidden');
+    }
+  }
+
+  async function doCheckIn() {
+    await verifyAttendanceZone();
+    if (!lastVerifiedGps || !lastVerifiedGps.inside) {
+      return toast('🔒 لا يمكن تسجيل الحضور لأنك خارج الموقع المحدد');
+    }
+
+    const empId = Number(document.getElementById('punchEmpSelect').value);
+    const workDate = document.getElementById('punchDateInput').value;
+    if (db.attendance_logs.some(l => l.employee_id === empId && l.work_date === workDate)) {
+      return toast('⚠️ تم تسجيل الحضور لهذا الموظف في هذا اليوم مسبقاً');
+    }
+
+    const emp = db.employees.find(e => e.id === empId);
+    const loc = db.locations.find(l => l.id === emp.location_id) || db.locations[0];
+    const timeStr = new Date().toTimeString().slice(0, 5);
+
+    db.attendance_logs.unshift({
+      id: Date.now(),
+      employee_id: empId,
+      location_id: loc.id,
+      work_date: workDate,
+      check_in: timeStr,
+      check_out: null,
+      check_in_lat: lastVerifiedGps.lat,
+      check_in_lng: lastVerifiedGps.lng,
+      distance_m: lastVerifiedGps.distance_m,
+      inside_radius: true
+    });
+
+    saveDB();
+    renderAttendanceTable();
+    toast('✅ تم تسجيل الحضور بنجاح داخل الموقع المحدد');
+  }
+
+  async function doCheckOut() {
+    await verifyAttendanceZone();
+    if (!lastVerifiedGps || !lastVerifiedGps.inside) {
+      return toast('🔒 لا يمكن تسجيل الانصراف لأنك خارج الموقع المحدد');
+    }
+
+    const empId = Number(document.getElementById('punchEmpSelect').value);
+    const workDate = document.getElementById('punchDateInput').value;
+    const log = db.attendance_logs.find(l => l.employee_id === empId && l.work_date === workDate);
+
+    if (!log) return toast('⚠️ يجب تسجيل الحضور أولاً في هذا اليوم');
+    if (log.check_out) return toast('⚠️ تم تسجيل الانصراف مسبقاً لهذا اليوم');
+
+    log.check_out = new Date().toTimeString().slice(0, 5);
+    saveDB();
+    renderAttendanceTable();
+    toast('✅ تم تسجيل الانصراف بنجاح داخل الموقع المحدد');
+  }
+
+  function calcLateMinutes(checkInTime, shift) {
+    const [chH, chM] = checkInTime.split(':').map(Number);
+    const [shH, shM] = shift.start_time.split(':').map(Number);
+    const diff = (chH * 60 + chM) - (shH * 60 + shM);
+    return Math.max(0, diff - shift.grace_minutes);
+  }
+
+  function renderAttendanceTable() {
+    const visible = can('view_all_logs')
+      ? db.attendance_logs
+      : db.attendance_logs.filter(l => l.employee_id === currentUser.id);
+
+    document.getElementById('attendanceTableBody').innerHTML = visible.map(l => {
+      const emp = db.employees.find(e => e.id === l.employee_id);
+      const loc = db.locations.find(x => x.id === l.location_id);
+      const shift = db.shifts.find(s => s.id === emp?.shift_id);
+      const lateMin = shift ? calcLateMinutes(l.check_in, shift) : 0;
+
+      return `
+        <tr>
+          <td><strong>${emp?.full_name || '-'}</strong></td>
+          <td>${loc?.name || '-'}</td>
+          <td>${l.work_date}</td>
+          <td style="direction:ltr; text-align:right;">${l.check_in}</td>
+          <td style="direction:ltr; text-align:right;">${l.check_out || '-'}</td>
+          <td>
+            <span class="badge ${l.inside_radius ? 'badge-ok' : 'badge-no'}">${l.inside_radius ? 'داخل النطاق' : 'خارج النطاق'}</span>
+            <small style="color:var(--muted);">(${l.distance_m ?? 0}م)</small>
+          </td>
+          <td>${lateMin > 0 ? `<span style="color:var(--danger); font-weight:bold;">${lateMin} دقيقة</span>` : 'منضبط'}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ==================== الأذونات والإضافي ====================
+  function submitExcuse() {
+    const empId = Number(document.getElementById('excuseEmpSelect').value);
+    const date = document.getElementById('excuseDate').value;
+    const reason = document.getElementById('excuseReason').value.trim();
+    if (!date || !reason) return toast('⚠️ أدخل التاريخ والسبب');
+    if (db.excuses.some(x => x.employee_id === empId && x.excuse_date === date)) return toast('⚠️ يوجد طلب إذن في هذا التاريخ');
+
+    db.excuses.unshift({ id: Date.now(), employee_id: empId, excuse_date: date, reason, status: 'pending', approved_by: null });
+    saveDB();
+    document.getElementById('excuseReason').value = '';
+    renderRequestsTables();
+    toast('✅ تم إرسال طلب الإذن');
+  }
+
+  function submitOvertime() {
+    const empId = Number(document.getElementById('otEmpSelect').value);
+    const date = document.getElementById('otDate').value;
+    const hours = Number(document.getElementById('otHours').value);
+    if (!date || hours <= 0) return toast('⚠️ أدخل بيانات صحيحة');
+    if (db.overtime_requests.some(x => x.employee_id === empId && x.work_date === date)) return toast('⚠️ يوجد طلب إضافي في هذا التاريخ');
+
+    db.overtime_requests.unshift({ id: Date.now(), employee_id: empId, work_date: date, hours, status: 'pending', approved_by: null });
+    saveDB();
+    renderRequestsTables();
+    toast('✅ تم إرسال طلب الإضافي');
+  }
+
+  function updateRequestStatus(type, id, status) {
+    const list = type === 'excuse' ? db.excuses : db.overtime_requests;
+    const item = list.find(x => x.id === id);
+    if (item) {
+      item.status = status;
+      item.approved_by = currentUser.id;
+      saveDB();
+      renderRequestsTables();
+      toast(status === 'approved' ? '✅ تم الاعتماد' : '❌ تم الرفض');
+    }
+  }
+
+  function renderRequestsTables() {
+    const canApprove = can('approve_requests');
+    const excuses = canApprove ? db.excuses : db.excuses.filter(x => x.employee_id === currentUser.id);
+    const ots = canApprove ? db.overtime_requests : db.overtime_requests.filter(x => x.employee_id === currentUser.id);
+    const statusBadge = s => s === 'approved' ? '<span class="badge badge-approved">معتمد</span>' :
+                             s === 'rejected' ? '<span class="badge badge-rejected">مرفوض</span>' :
+                             '<span class="badge badge-pending">قيد الانتظار</span>';
+
+    document.getElementById('excusesTableBody').innerHTML = excuses.map(x => {
+      const emp = db.employees.find(e => e.id === x.employee_id);
+      return `<tr>
+        <td>${emp?.full_name || '-'}</td><td>${x.excuse_date}</td><td>${x.reason}</td><td>${statusBadge(x.status)}</td>
+        <td>${(canApprove && x.status === 'pending') ? `
+          <button class="btn btn-success btn-sm" onclick="updateRequestStatus('excuse', ${x.id}, 'approved')">اعتماد</button>
+          <button class="btn btn-danger btn-sm" onclick="updateRequestStatus('excuse', ${x.id}, 'rejected')">رفض</button>` : '-'}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('otTableBody').innerHTML = ots.map(x => {
+      const emp = db.employees.find(e => e.id === x.employee_id);
+      return `<tr>
+        <td>${emp?.full_name || '-'}</td><td>${x.work_date}</td><td>${x.hours} ساعة</td><td>${statusBadge(x.status)}</td>
+        <td>${(canApprove && x.status === 'pending') ? `
+          <button class="btn btn-success btn-sm" onclick="updateRequestStatus('ot', ${x.id}, 'approved')">اعتماد</button>
+          <button class="btn btn-danger btn-sm" onclick="updateRequestStatus('ot', ${x.id}, 'rejected')">رفض</button>` : '-'}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ==================== حساب المرتبات ====================
+  function getSetting(key) {
+    return Number(db.settings.find(s => s.key === key)?.value || 0);
+  }
+
+  function runPayrollCalculation() {
+    const monthVal = document.getElementById('payrollMonthInput').value;
+    if (!monthVal) return toast('⚠️ اختر الشهر أولاً');
+
+    const [year, month] = monthVal.split('-').map(Number);
+    const vStart = `${monthVal}-01`;
+    const daysInCalendarMonth = new Date(year, month, 0).getDate();
+    const vEnd = new Date(year, month, 1).toLocaleDateString('en-CA');
+
+    const pDaysInMonth = getSetting('days_in_month');
+    const pHoursPerDay = getSetting('hours_per_day');
+    const pOtMultiplier = getSetting('overtime_multiplier');
+
+    db.employees.filter(e => e.status === 'active').forEach(emp => {
+      const validSalaries = db.salaries
+        .filter(s => s.employee_id === emp.id && s.effective_from < vEnd)
+        .sort((a, b) => b.effective_from.localeCompare(a.effective_from));
+
+      if (validSalaries.length === 0) return;
+      const baseSalary = Number(validSalaries[0].base_salary);
+      const vDay = baseSalary / pDaysInMonth;
+
+      const oldRun = db.payroll_runs.find(r => r.employee_id === emp.id && r.period_month === vStart);
+      if (oldRun) {
+        db.payroll_deductions = db.payroll_deductions.filter(d => d.payroll_run_id !== oldRun.id);
+        db.payroll_runs = db.payroll_runs.filter(r => r.id !== oldRun.id);
+      }
+
+      const runId = Date.now() + emp.id;
+      const shift = db.shifts.find(s => s.id === emp.shift_id);
+      const lateRules = db.deduction_rules.filter(r => r.type === 'late').sort((a, b) => b.from_minutes - a.from_minutes);
+
+      const empLogs = db.attendance_logs.filter(l => l.employee_id === emp.id && l.work_date >= vStart && l.work_date < vEnd);
+      empLogs.forEach(log => {
+        const lateMin = shift ? calcLateMinutes(log.check_in, shift) : 0;
+        const matchedRule = lateRules.find(r => r.from_minutes <= lateMin);
+        if (matchedRule) {
+          db.payroll_deductions.push({
+            id: Math.random(), payroll_run_id: runId, rule_id: matchedRule.id, work_date: log.work_date,
+            amount: Number((vDay * matchedRule.day_fraction).toFixed(2)),
+            note: `تأخير ${lateMin} دقيقة (خصم ${matchedRule.day_fraction} يوم)`
+          });
+        }
+      });
+
+      for (let d = 1; d <= daysInCalendarMonth; d++) {
+        const dateStr = `${monthVal}-${String(d).padStart(2, '0')}`;
+        if (dateStr > todayStr || dateStr < emp.hire_date) continue;
+
+        const dayOfWeek = new Date(year, month - 1, d).getDay();
+        if (dayOfWeek === 5 || dayOfWeek === 6) continue;
+        if (db.holidays.some(h => h.holiday_date === dateStr)) continue;
+        if (empLogs.some(l => l.work_date === dateStr)) continue;
+
+        const hasApprovedExcuse = db.excuses.some(x => x.employee_id === emp.id && x.excuse_date === dateStr && x.status === 'approved');
+        const rule = db.deduction_rules.find(r => r.type === (hasApprovedExcuse ? 'absence_excused' : 'absence_unexcused'));
+        if (rule) {
+          db.payroll_deductions.push({
+            id: Math.random(), payroll_run_id: runId, rule_id: rule.id, work_date: dateStr,
+            amount: Number((vDay * rule.day_fraction).toFixed(2)),
+            note: hasApprovedExcuse ? 'غياب بإذن معتمد (يوم)' : 'غياب بدون إذن (يومين)'
+          });
+        }
+      }
+
+      const approvedOtHours = db.overtime_requests
+        .filter(o => o.employee_id === emp.id && o.status === 'approved' && o.work_date >= vStart && o.work_date < vEnd)
+        .reduce((sum, o) => sum + Number(o.hours), 0);
+
+      const otAmount = Number((approvedOtHours * (vDay / pHoursPerDay) * pOtMultiplier).toFixed(2));
+      const totalDeductions = Number(db.payroll_deductions
+        .filter(d => d.payroll_run_id === runId)
+        .reduce((sum, d) => sum + d.amount, 0).toFixed(2));
+
+      db.payroll_runs.push({
+        id: runId, employee_id: emp.id, period_month: vStart,
+        base_salary: baseSalary, total_deductions: totalDeductions, overtime_amount: otAmount,
+        net_salary: Number((baseSalary - totalDeductions + otAmount).toFixed(2))
+      });
+    });
+
+    saveDB();
+    renderPayrollTable();
+    toast('✅ تم حساب مسير الرواتب بنجاح');
+  }
+
+  function renderPayrollTable() {
+    const visibleRuns = can('view_all_payroll')
+      ? db.payroll_runs
+      : db.payroll_runs.filter(r => r.employee_id === currentUser.id);
+
+    document.getElementById('payrollTableBody').innerHTML = visibleRuns.map(r => {
+      const emp = db.employees.find(e => e.id === r.employee_id);
+      return `<tr>
+        <td><strong>${emp?.full_name || '-'}</strong></td>
+        <td>${r.period_month.slice(0, 7)}</td>
+        <td>${r.base_salary.toLocaleString()} ج.م</td>
+        <td style="color:var(--danger); font-weight:bold;">-${r.total_deductions.toLocaleString()} ج.م</td>
+        <td style="color:var(--success); font-weight:bold;">+${r.overtime_amount.toLocaleString()} ج.م</td>
+        <td><strong style="font-size:1rem; color:var(--primary);">${r.net_salary.toLocaleString()} ج.م</strong></td>
+        <td><button class="btn btn-dark btn-sm" onclick="showDeductionDetails(${r.id}, '${emp?.full_name}')">التفاصيل</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function showDeductionDetails(runId, empName) {
+    const items = db.payroll_deductions.filter(d => d.payroll_run_id === runId);
+    document.getElementById('modalTitle').textContent = `تفاصيل خصومات: ${empName}`;
+    document.getElementById('modalDeductionsBody').innerHTML = items.length === 0
+      ? '<tr><td colspan="3" style="text-align:center;">لا توجد خصومات</td></tr>'
+      : items.map(i => `<tr><td>${i.work_date}</td><td>${i.note}</td><td style="color:var(--danger);">${i.amount} ج.م</td></tr>`).join('');
+    document.getElementById('deductionModal').classList.remove('hidden');
+  }
+
+  // ==================== إدارة وتعديل الموظفين والفروع والورديات ====================
+  function renderOrgSection() {
+    document.getElementById('empDeptSelect').innerHTML = db.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+    document.getElementById('empLocSelect').innerHTML = db.locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+    document.getElementById('empShiftSelect').innerHTML = db.shifts.map(s => `<option value="${s.id}">${s.name} (${s.start_time}-${s.end_time})</option>`).join('');
+    document.getElementById('empRoleSelect').innerHTML = db.roles.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+
+    document.getElementById('employeesTableBody').innerHTML = db.employees.map(e => {
+      const dept = db.departments.find(d => d.id === e.department_id);
+      const loc = db.locations.find(l => l.id === e.location_id);
+      const shift = db.shifts.find(s => s.id === e.shift_id);
+      const role = db.roles.find(r => r.id === e.role_id);
+      const sal = db.salaries.filter(s => s.employee_id === e.id).slice(-1)[0];
+      return `<tr>
+        <td><strong>${e.full_name}</strong> <small style="color:var(--muted);">(${e.username})</small></td>
+        <td>${e.email || '-'}</td>
+        <td>${dept?.name || '-'}</td>
+        <td>${loc?.name || '-'}</td>
+        <td>${shift?.name || '-'}</td>
+        <td>${sal ? sal.base_salary.toLocaleString() + ' ج.م' : '-'}</td>
+        <td><span class="badge badge-info">${role?.name || '-'}</span></td>
+        <td><span class="badge ${e.status==='active'?'badge-ok':'badge-no'}">${e.status==='active'?'نشط':'موقوف'}</span></td>
+        <td><button class="btn btn-warning btn-sm" onclick="openEditEmpModal(${e.id})">تعديل</button></td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('locationsList').innerHTML = db.locations.map(l => `<li>${l.name} (${l.latitude}, ${l.longitude}) - نطاق ${l.radius_m}م</li>`).join('');
+    document.getElementById('shiftsList').innerHTML = db.shifts.map(s => `<li>${s.name}: ${s.start_time} إلى ${s.end_time} (سماح ${s.grace_minutes} د)</li>`).join('');
+    document.getElementById('holidaysList').innerHTML = db.holidays.map(h => `<li>${h.holiday_date}: ${h.name}</li>`).join('');
+  }
+
+  function parseLatLngInput(val) {
+    const match = val.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+    if (match) {
+      document.getElementById('locLat').value = Number(match[1]);
+      document.getElementById('locLng').value = Number(match[2]);
+    }
+  }
+
+  function fillCurrentLocationToForm() {
+    if (!navigator.geolocation) return toast('❌ المتصفح لا يدعم تحديد الموقع GPS');
+    toast('⏳ جاري التقاط موقعك الحالي...');
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        document.getElementById('locLat').value = pos.coords.latitude.toFixed(7);
+        document.getElementById('locLng').value = pos.coords.longitude.toFixed(7);
+        toast('✅ تم التقاط إحداثيات موقعك الحالي');
+      },
+      () => toast('❌ تعذر التقاط الموقع: تأكد من تفعيل GPS وتشغيل الصفحة عبر HTTPS أو localhost')
+    );
+  }
+
+  function openEditEmpModal(empId) {
+    const emp = db.employees.find(e => e.id === empId);
+    if (!emp) return;
+    const sal = db.salaries.filter(s => s.employee_id === emp.id).slice(-1)[0];
+
+    document.getElementById('editEmpId').value = emp.id;
+    document.getElementById('editEmpName').value = emp.full_name;
+    document.getElementById('editEmpUsername').value = emp.username;
+    document.getElementById('editEmpEmail').value = emp.email || '';
+    document.getElementById('editEmpHireDate').value = emp.hire_date;
+    document.getElementById('editEmpSalary').value = sal ? sal.base_salary : 0;
+    document.getElementById('editEmpStatus').value = emp.status;
+
+    document.getElementById('editEmpRole').innerHTML = db.roles.map(r => `<option value="${r.id}" ${r.id===emp.role_id?'selected':''}>${r.name}</option>`).join('');
+    document.getElementById('editEmpDept').innerHTML = db.departments.map(d => `<option value="${d.id}" ${d.id===emp.department_id?'selected':''}>${d.name}</option>`).join('');
+    document.getElementById('editEmpLoc').innerHTML = db.locations.map(l => `<option value="${l.id}" ${l.id===emp.location_id?'selected':''}>${l.name}</option>`).join('');
+    document.getElementById('editEmpShift').innerHTML = db.shifts.map(s => `<option value="${s.id}" ${s.id===emp.shift_id?'selected':''}>${s.name}</option>`).join('');
+
+    document.getElementById('editEmpModal').classList.remove('hidden');
+  }
+
+  function closeEditEmpModal() {
+    document.getElementById('editEmpModal').classList.add('hidden');
+  }
+
+  function saveEmployeeEdits() {
+    const empId = Number(document.getElementById('editEmpId').value);
+    const emp = db.employees.find(e => e.id === empId);
+    if (!emp) return;
+
+    const newUsername = document.getElementById('editEmpUsername').value.trim();
+    const newName = document.getElementById('editEmpName').value.trim();
+    if (!newUsername || !newName) return toast('⚠️ لا يمكن ترك الاسم أو اسم الدخول فارغاً');
+
+    if (db.employees.some(e => e.id !== empId && e.username.toLowerCase() === newUsername.toLowerCase())) {
+      return toast('⚠️ اسم الدخول مستخدم لموظف آخر');
+    }
+
+    emp.full_name = newName;
+    emp.username = newUsername;
+    emp.role_id = document.getElementById('editEmpRole').value;
+    emp.department_id = Number(document.getElementById('editEmpDept').value);
+    emp.location_id = Number(document.getElementById('editEmpLoc').value);
+    emp.shift_id = Number(document.getElementById('editEmpShift').value);
+    emp.hire_date = document.getElementById('editEmpHireDate').value;
+    emp.status = document.getElementById('editEmpStatus').value;
+
+    const newSal = Number(document.getElementById('editEmpSalary').value);
+    const lastSal = db.salaries.filter(s => s.employee_id === emp.id).slice(-1)[0];
+    if (!lastSal || Number(lastSal.base_salary) !== newSal) {
+      db.salaries.push({ id: Date.now(), employee_id: emp.id, base_salary: newSal, effective_from: emp.hire_date || todayStr });
+    }
+
+    if (currentUser.id === emp.id) currentUser = emp;
+
+    saveDB();
+    closeEditEmpModal();
+    refreshAllViews();
+    toast('✅ تم تحديث بيانات الموظف والرول بنجاح');
+  }
+
+  function setEmployeeRegistrationFieldsDisabled(disabled) {
+    ['empFullName', 'empUsername', 'empEmail', 'empPass', 'empDeptSelect', 'empLocSelect',
+      'empShiftSelect', 'empHireDate', 'empBaseSalary', 'empRoleSelect', 'addEmployeeSubmit']
+      .forEach(id => { document.getElementById(id).disabled = disabled; });
+  }
+
+  function showEmployeeOtpStep(email) {
+    document.getElementById('employeeOtpMessage').textContent =
+      `أدخل الكود الذي وصل إلى ${email} لتأكيد البريد وإتمام إضافة الموظف.`;
+    document.getElementById('employeeOtpStep').classList.remove('hidden');
+    setEmployeeRegistrationFieldsDisabled(true);
+    document.getElementById('empOtp').focus();
+  }
+
+  function resetEmployeeOtpStep() {
+    document.getElementById('employeeOtpStep').classList.add('hidden');
+    document.getElementById('employeeOtpMessage').textContent = '';
+    document.getElementById('empOtp').value = '';
+    setEmployeeRegistrationFieldsDisabled(false);
+  }
+
+  function finishEmployeeRegistration(employee) {
+    const newId = Date.now();
+    db.employees.push({
+      id: newId,
+      department_id: employee.departmentId,
+      location_id: employee.locationId,
+      shift_id: employee.shiftId,
+      full_name: employee.fullName,
+      username: employee.username,
+      email: employee.email,
+      role_id: employee.roleId,
+      hire_date: employee.hireDate,
+      status: 'active'
+    });
+    db.salaries.push({
+      id: newId + 1,
+      employee_id: newId,
+      base_salary: employee.baseSalary,
+      effective_from: employee.hireDate
+    });
+    saveDB();
+    ['empFullName', 'empUsername', 'empEmail', 'empPass'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    pendingEmployeeRegistration = null;
+    resetEmployeeOtpStep();
+    refreshAllViews();
+    toast('✅ تم تأكيد البريد وإضافة الموظف والراتب');
+  }
+
+  async function addEmployee() {
+    if (!can('manage_org')) return toast('❌ ليس لديك صلاحية إضافة موظفين');
+    if (pendingEmployeeRegistration) return toast('أدخل كود التحقق الظاهر لإتمام إضافة الموظف');
+    if (employeeSignupRequestInProgress) return;
+
+    const fullName = document.getElementById('empFullName').value.trim();
+    const username = document.getElementById('empUsername').value.trim();
+    const emailInput = document.getElementById('empEmail');
+    const email = emailInput.value.trim().toLowerCase();
+    const password = document.getElementById('empPass').value.trim();
+    const baseSalary = Number(document.getElementById('empBaseSalary').value);
+    const hireDate = document.getElementById('empHireDate').value;
+
+    if (!fullName || !username || !email || !password) return toast('⚠️ أكمل الاسم واسم المستخدم والبريد وكلمة المرور');
+    if (!emailInput.validity.valid) return toast('⚠️ أدخل بريدًا إلكترونيًا صحيحًا');
+    if (db.employees.some(e => e.username.toLowerCase() === username.toLowerCase())) return toast('⚠️ اسم الدخول مستخدم');
+    if (db.employees.some(e => e.email && e.email.toLowerCase() === email)) return toast('⚠️ البريد الإلكتروني مسجل لموظف آخر');
+    if (password.length < 8) return toast('⚠️ كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+    const configError = cloudConfigError();
+    if (configError) return toast(`⚠️ ${configError}`);
+
+    const employee = {
+      fullName,
+      username,
+      email,
+      password,
+      baseSalary,
+      hireDate,
+      departmentId: Number(document.getElementById('empDeptSelect').value),
+      locationId: Number(document.getElementById('empLocSelect').value),
+      shiftId: Number(document.getElementById('empShiftSelect').value),
+      roleId: document.getElementById('empRoleSelect').value
+    };
+
+    employeeSignupRequestInProgress = true;
+    document.getElementById('addEmployeeSubmit').disabled = true;
+    try {
+      const auth = await supabaseAuthRequest('signup', {
+        email,
+        password,
+        data: { full_name: fullName }
+      });
+      const authUser = auth.user || (auth.id ? auth : null);
+      if (!authUser) throw new Error('لم يُنشأ حساب Supabase');
+
+      if (authUser.identities && authUser.identities.length === 0) {
+        let existingSession = null;
+        try {
+          existingSession = await supabaseAuthRequest('token?grant_type=password', { email, password });
+        } catch (e) {
+          if (!e.message.toLowerCase().includes('email not confirmed')) {
+            throw new Error('الحساب موجود لكن كلمة المرور لا تطابقه؛ استخدم كلمة مروره الحالية أو أعد تعيينها');
+          }
+          await supabaseAuthRequest('resend', { type: 'signup', email });
+          employee.existingAccount = true;
+        }
+        if (existingSession) {
+          if (!existingSession.access_token) throw new Error('تعذر التحقق من الحساب الموجود');
+          const logoutResponse = await fetch(`${cloudConfig.url}/auth/v1/logout`, {
+            method: 'POST',
+            headers: { 'apikey': cloudConfig.key, Authorization: `Bearer ${existingSession.access_token}` }
+          });
+          if (!logoutResponse.ok) throw new Error(await supabaseErrorMessage(logoutResponse));
+          throw new Error('هذا البريد مرتبط بحساب مؤكد بالفعل؛ استخدم بريدًا آخر للموظف');
+        }
+      } else if (auth.session || authUser.email_confirmed_at || authUser.confirmed_at) {
+        throw new Error('التأكيد بالبريد غير مفعّل في Supabase؛ فعّل Confirm email ثم أعد المحاولة');
+      }
+
+      pendingEmployeeRegistration = employee;
+      showEmployeeOtpStep(email);
+      document.getElementById('empOtp').focus();
+      toast(`✅ تم إرسال كود التحقق إلى ${email}`);
+    } catch (e) {
+      document.getElementById('addEmployeeSubmit').disabled = false;
+      toast(`❌ تعذر إرسال كود التحقق: ${e.message}`);
+    } finally {
+      employeeSignupRequestInProgress = false;
+    }
+  }
+
+  async function verifyAddEmployeeOtp() {
+    if (!pendingEmployeeRegistration || employeeSignupRequestInProgress) return;
+    const token = document.getElementById('empOtp').value.trim();
+    if (!token) return toast('⚠️ أدخل كود التحقق المرسل إلى البريد');
+    const configError = cloudConfigError();
+    if (configError) return toast(`⚠️ ${configError}`);
+
+    employeeSignupRequestInProgress = true;
+    document.getElementById('verifyEmployeeOtpButton').disabled = true;
+    try {
+      const employee = pendingEmployeeRegistration;
+      const auth = await supabaseAuthRequest('verify', {
+        email: employee.email,
+        token,
+        type: 'signup'
+      });
+      if (!auth.access_token) throw new Error('الكود غير صالح أو انتهت صلاحيته');
+
+      if (employee.existingAccount) {
+        const session = await supabaseAuthRequest('token?grant_type=password', {
+          email: employee.email,
+          password: employee.password
+        });
+        if (!session.access_token) throw new Error('تعذر التحقق من كلمة مرور الحساب الموجود');
+      }
+      finishEmployeeRegistration(employee);
+    } catch (e) {
+      toast(`❌ تعذر التحقق من الكود: ${e.message}`);
+    } finally {
+      employeeSignupRequestInProgress = false;
+      document.getElementById('verifyEmployeeOtpButton').disabled = false;
+    }
+  }
+
+  async function resendAddEmployeeOtp() {
+    if (!pendingEmployeeRegistration || employeeSignupRequestInProgress) return;
+    employeeSignupRequestInProgress = true;
+    document.getElementById('resendEmployeeOtpButton').disabled = true;
+    try {
+      await supabaseAuthRequest('resend', {
+        type: 'signup',
+        email: pendingEmployeeRegistration.email
+      });
+      toast(`✅ تم طلب إعادة إرسال الكود إلى ${pendingEmployeeRegistration.email}`);
+    } catch (e) {
+      toast(`❌ تعذر إعادة إرسال الكود: ${e.message}`);
+    } finally {
+      employeeSignupRequestInProgress = false;
+      document.getElementById('resendEmployeeOtpButton').disabled = false;
+    }
+  }
+
+  function cancelAddEmployeeOtp() {
+    if (employeeSignupRequestInProgress) return toast('⚠️ انتظر انتهاء طلب التحقق أولاً');
+    pendingEmployeeRegistration = null;
+    resetEmployeeOtpStep();
+    toast('تم إلغاء الإضافة. إذا كان الحساب قد أُنشئ، يمكنك إعادة المحاولة بالبريد نفسه.');
+  }
+
+  function addLocation() {
+    const name = document.getElementById('locName').value.trim();
+    if (!name) return toast('⚠️ اكتب اسم الفرع');
+    db.locations.push({
+      id: Date.now(), name,
+      latitude: Number(document.getElementById('locLat').value),
+      longitude: Number(document.getElementById('locLng').value),
+      radius_m: Number(document.getElementById('locRadius').value)
+    });
+    saveDB(); renderOrgSection(); verifyAttendanceZone(); toast('✅ تم إضافة الفرع');
+  }
+
+  function addShift() {
+    const name = document.getElementById('shiftName').value.trim();
+    if (!name) return toast('⚠️ اكتب اسم الوردية');
+    db.shifts.push({
+      id: Date.now(), name,
+      start_time: document.getElementById('shiftStart').value,
+      end_time: document.getElementById('shiftEnd').value,
+      grace_minutes: Number(document.getElementById('shiftGrace').value)
+    });
+    saveDB(); renderOrgSection(); toast('✅ تم إضافة الوردية');
+  }
+
+  function addDepartment() {
+    const name = document.getElementById('deptName').value.trim();
+    if (!name) return toast('⚠️ اكتب اسم القسم');
+    db.departments.push({ id: Date.now(), name, manager_id: null });
+    saveDB(); renderOrgSection(); toast('✅ تم إضافة القسم');
+  }
+
+  function addHoliday() {
+    const d = document.getElementById('holidayDate').value;
+    const n = document.getElementById('holidayName').value.trim();
+    if (!d) return toast('⚠️ اختر التاريخ');
+    db.holidays.push({ holiday_date: d, name: n || 'إجازة رسمية' });
+    saveDB(); renderOrgSection(); toast('✅ تم إضافة الإجازة');
+  }
+
+  // ==================== الإعدادات والأدوار ====================
+  function renderSettingsSection() {
+    document.getElementById('settingsFormContainer').innerHTML = db.settings.map(s => `
+      <div class="form-group">
+        <label>${s.label} (${s.key})</label>
+        <input type="number" step="0.1" id="set_${s.key}" value="${s.value}" />
+      </div>
+    `).join('');
+
+    document.getElementById('rulesTableBody').innerHTML = db.deduction_rules.map(r => `
+      <tr><td>${r.label}</td><td>${r.from_minutes} دقيقة</td><td><strong>${r.day_fraction} يوم</strong></td></tr>
+    `).join('');
+
+    document.getElementById('sbUrl').value = cloudConfig.url || '';
+    document.getElementById('sbKey').value = cloudConfig.key || '';
+  }
+
+  function saveSettings() {
+    db.settings.forEach(s => { s.value = Number(document.getElementById('set_' + s.key).value); });
+    saveDB();
+    toast('✅ تم حفظ الإعدادات');
+  }
+
+  function renderRolesSection() {
+    document.getElementById('newRolePermsGrid').innerHTML = PERMISSIONS.map(p => `
+      <label class="perm-item"><input type="checkbox" class="new-role-cb" value="${p.key}" /><span>${p.label}</span></label>
+    `).join('');
+
+    document.getElementById('rolesTableBody').innerHTML = db.roles.map(r => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td style="font-size:0.82rem; color:var(--muted);">${r.perms.map(k => PERMISSIONS.find(p => p.key === k)?.label).join(' • ') || 'بدون صلاحيات'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-warning btn-sm" onclick="openEditRoleModal('${r.id}')">تعديل الصلاحيات</button>
+          ${r.system ? '' : `<button class="btn btn-danger btn-sm" onclick="deleteRole('${r.id}')">حذف</button>`}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function createRole() {
+    const name = document.getElementById('newRoleName').value.trim();
+    const perms = Array.from(document.querySelectorAll('.new-role-cb:checked')).map(c => c.value);
+    if (!name || perms.length === 0) return toast('⚠️ اكتب اسم الدور واختر صلاحية واحدة على الأقل');
+
+    db.roles.push({ id: 'r_' + Date.now(), name, system: false, perms });
+    saveDB();
+    document.getElementById('newRoleName').value = '';
+    renderRolesSection();
+    if (can('manage_org')) renderOrgSection();
+    toast('✅ تم إنشاء الدور');
+  }
+
+  function openEditRoleModal(roleId) {
+    const role = db.roles.find(r => r.id === roleId);
+    if (!role) return;
+    document.getElementById('editRoleId').value = role.id;
+    document.getElementById('editRoleModalTitle').textContent = `تعديل صلاحيات الدور: ${role.name}`;
+    document.getElementById('editRoleNameInput').value = role.name;
+    document.getElementById('editRolePermsGrid').innerHTML = PERMISSIONS.map(p => `
+      <label class="perm-item">
+        <input type="checkbox" class="edit-role-cb" value="${p.key}" ${role.perms.includes(p.key) ? 'checked' : ''} />
+        <span>${p.label}</span>
+      </label>
+    `).join('');
+    document.getElementById('editRoleModal').classList.remove('hidden');
+  }
+
+  function closeEditRoleModal() {
+    document.getElementById('editRoleModal').classList.add('hidden');
+  }
+
+  function saveRoleEdits() {
+    const roleId = document.getElementById('editRoleId').value;
+    const role = db.roles.find(r => r.id === roleId);
+    if (!role) return;
+
+    const newName = document.getElementById('editRoleNameInput').value.trim();
+    const perms = Array.from(document.querySelectorAll('.edit-role-cb:checked')).map(c => c.value);
+    if (!newName) return toast('⚠️ اكتب اسم الدور');
+
+    role.name = newName;
+    role.perms = perms;
+    saveDB();
+    closeEditRoleModal();
+    refreshAllViews();
+    toast('✅ تم تحديث صلاحيات الدور بنجاح');
+  }
+
+  function deleteRole(id) {
+    if (db.employees.some(e => e.role_id === id)) return toast('⚠️ الدور مرتبط بموظفين حاليين');
+    db.roles = db.roles.filter(r => r.id !== id);
+    saveDB(); renderRolesSection(); toast('تم حذف الدور');
+  }
+
+  function exportLogsCSV() {
+    let csv = "\uFEFFالموظف,الفرع,التاريخ,الحضور,الانصراف,داخل النطاق,المسافة بالمتر\n";
+    db.attendance_logs.forEach(l => {
+      const emp = db.employees.find(e => e.id === l.employee_id)?.full_name || '';
+      const loc = db.locations.find(x => x.id === l.location_id)?.name || '';
+      csv += `"${emp}","${loc}","${l.work_date}","${l.check_in}","${l.check_out||''}","${l.inside_radius?'نعم':'لا'}","${l.distance_m??0}"\n`;
+    });
+    downloadCSV(csv, 'سجل_الحضور.csv');
+  }
+
+  function exportPayrollCSV() {
+    let csv = "\uFEFFالموظف,الشهر,الأساسي,الخصومات,الإضافي,الصافي\n";
+    db.payroll_runs.forEach(r => {
+      const emp = db.employees.find(e => e.id === r.employee_id)?.full_name || '';
+      csv += `"${emp}","${r.period_month}","${r.base_salary}","${r.total_deductions}","${r.overtime_amount}","${r.net_salary}"\n`;
+    });
+    downloadCSV(csv, 'مسير_الرواتب.csv');
+  }
+
+  function downloadCSV(csv, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = filename;
+    a.click();
+  }
+
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US');
+    document.getElementById('liveDate').textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+  }, 1000);
+</script>
+</body>
+</html>
