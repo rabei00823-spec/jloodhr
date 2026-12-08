@@ -1,0 +1,14 @@
+{
+  "appId": "com.rabei.jloodhr",
+  "appName": "JLOOD HR",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "Geolocation": {
+      "permissions": ["location"]
+    }
+  }
+}
